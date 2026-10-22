@@ -29,3 +29,12 @@ contents of:
 2. `supabase/migrations/0002_enable_rls.sql`
 
 That's it, RLS is enabled deny-all and all app access goes through the service role.
+
+## A note on grants (Supabase, from 30 Oct 2026)
+
+Supabase no longer grants new `public` tables to the API roles automatically, so
+a table created without an explicit `grant` is unreachable through the Data API
+and returns `42501`. Refqueue is unaffected: `0001_core_schema.sql` grants
+`waitlists` and `signups` to `service_role` explicitly, and every app query runs
+through the service client. Any new table added here must carry its own
+`grant ... to service_role;` in the same migration.
